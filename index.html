@@ -293,6 +293,17 @@
           <input id="eventDate" type="text" value="DATUM">
         </div>
       </div>
+
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <label for="pickupTime">Prevzem mize do</label>
+          <input id="pickupTime" type="text" value="22:30">
+        </div>
+        <div>
+          <label for="workTime">Delovni čas</label>
+          <input id="workTime" type="text" value="22:00 - 04:00">
+        </div>
+      </div>
     </div>
 
     <div class="section">
@@ -376,6 +387,8 @@ const els = {
   extraText: document.getElementById("extraText"),
   eventName: document.getElementById("eventName"),
   eventDate: document.getElementById("eventDate"),
+  pickupTime: document.getElementById("pickupTime"),
+  workTime: document.getElementById("workTime"),
   xScale: document.getElementById("xScale"),
   xWidth: document.getElementById("xWidth"),
   glow: document.getElementById("glow"),
@@ -574,6 +587,48 @@ function wrapTrackedText(text, maxChars) {
   return lines.slice(0, 2);
 }
 
+function fitSansText(text, startSize, maxWidth, minSize = 14) {
+  let size = startSize;
+  while (size > minSize) {
+    ctx.font = `700 ${size}px Arial, Helvetica, sans-serif`;
+    if (ctx.measureText(text).width <= maxWidth) break;
+    size -= 1;
+  }
+  return size;
+}
+
+function drawBottomInfo() {
+  const pickup = (els.pickupTime.value || "").trim();
+  const work = (els.workTime.value || "").trim();
+  const leftText = pickup ? `PREVZEM MIZE DO ${pickup}` : "PREVZEM MIZE DO";
+  const rightText = work ? `DELOVNI ČAS: ${work}` : "DELOVNI ČAS";
+
+  drawSoftPatch(122, 1549, 733, 55, 0.94);
+
+  ctx.save();
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f0c979";
+  ctx.shadowColor = "rgba(247, 217, 147, 0.32)";
+  ctx.shadowBlur = 9;
+  ctx.letterSpacing = "0px";
+
+  const leftSize = fitSansText(leftText, 24, 352, 14);
+  ctx.font = `700 ${leftSize}px Arial, Helvetica, sans-serif`;
+  ctx.textAlign = "left";
+  ctx.fillText(leftText, 134, 1580);
+
+  ctx.font = `700 24px Arial, Helvetica, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.fillText("|", 499, 1580);
+
+  const rightSize = fitSansText(rightText, 24, 348, 14);
+  ctx.font = `700 ${rightSize}px Arial, Helvetica, sans-serif`;
+  ctx.textAlign = "left";
+  ctx.fillText(rightText, 532, 1580);
+
+  ctx.restore();
+}
+
 function drawTexts() {
   drawSoftPatch(82, 1018, 346, 104, 0.94);
   drawSoftPatch(492, 1018, 342, 104, 0.94);
@@ -604,6 +659,8 @@ function drawTexts() {
   lines.forEach((line, idx) => {
     drawTrackedCentered(line, 471, startY + idx * lineGap, 760, extraSize, 2.2, "#f0c979");
   });
+
+  drawBottomInfo();
 }
 
 function render() {
@@ -668,6 +725,8 @@ document.getElementById("download").addEventListener("click", downloadCanvas);
   "extraText",
   "eventName",
   "eventDate",
+  "pickupTime",
+  "workTime",
   "xScale",
   "xWidth",
   "glow",
